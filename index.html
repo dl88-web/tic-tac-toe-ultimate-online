@@ -1322,10 +1322,10 @@ function openTwoPlayerModal(){
    page heartbeats on the presence topic and counts are tallied live. */
 const NET_NS="pudding-ttt-ultimate/v1";
 const NET_BROKERS=[
+  "wss://mqtt.iotbhai.io:443/mqtt",
   "wss://broker.emqx.io:8084/mqtt",
   "wss://broker-cn.emqx.io:8084/mqtt",
-  "wss://broker.hivemq.com:8884/mqtt",
-  "wss://test.mosquitto.org:8081/mqtt"
+  "wss://mqtt.eclipseprojects.io:443/mqtt"
 ];
 function netRand(n){
   const chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let s="";
@@ -1632,7 +1632,7 @@ function showSearchingModal(mode){
     <div class="result-sub">正在寻找对手…<br>
     <span style="font-size:calc(15*var(--u));color:#a793e8">${modeName(mode)} · ${modeSub(mode)}</span><br>
     <span style="font-size:calc(15*var(--u))">已等待 <b class="gold" id="searchElapsed">0</b> 秒 ·
-    目前 <b class="gold" id="searchCount">…</b> 人也在搜寻这个模式</span></div>
+    目前共 <b class="gold" id="searchCount">…</b> 人在搜寻这个模式（含你）</span></div>
     <div class="net-note" id="searchTimeout" style="display:none;text-align:center">
       已经等了一分钟，目前没有其他人也在搜寻。你可以继续等，
       或改用好友代码邀请朋友一起玩。</div>
@@ -1873,6 +1873,10 @@ function leaveOnline(){
 }
 /* ---- online modal ---- */
 function openOnlineModal(presetMode){
+  /* opening the online lobby leaves any current match/search first,
+     otherwise the friend code below would not actually be hosted
+     (e.g. peer just left but that message has not been processed yet) */
+  if(NET.started||NET.searching)leaveOnline();
   presetMode=presetMode||S.mode||"classic";
   if(!NET.friendCode)NET.friendCode=netRand(6);
   NET.friendMode=presetMode;
